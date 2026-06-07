@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Tree Dashboard</title>
+    <style>
+        /* --- CORE STYLES & THEME (Modern Black & White Gaming) --- */
+        :root {
+            --bg-color: #0a0a0a;
+            --panel-bg: #121212;
+            --border-color: #262626;
+            --text-main: #ffffff;
+            --text-muted: #888888;
+            --accent: #ffffff;
+            --accent-dim: #333333;
+            --glow: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        /* --- DASHBOARD HEADER --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 900;
+        }
+
+        h1 span {
+            color: var(--text-muted);
+            font-size: 1rem;
+            display: block;
+            letter-spacing: 1px;
+            margin-top: 0.2rem;
+        }
+
+        /* --- OVERALL PROGRESS BAR --- */
+        .global-progress-container {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-bar-outer {
+            background: #1a1a1a;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-bar-inner {
+            background: var(--accent);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+            box-shadow: 0 0 10px var(--glow);
+        }
+
+        /* --- MAIN LAYOUT --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        /* --- BTNS --- */
+        .btn {
+            background: var(--accent);
+            color: var(--bg-color);
+            border: none;
+            padding: 0.7rem 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-dim);
+        }
+
+        /* --- SKILL TREE VISUAL --- */
+        .tree-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            position: relative;
+            padding: 1rem;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2rem;
+        }
+
+        .tree-tier {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        /* Skill Card Node */
+        .skill-node {
+            background: #161616;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            width: 280px;
+            padding: 1.2rem;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .skill-node:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--glow);
+            transform: translateY(-4px);
+        }
+
+        .skill-node.completed {
+            border-color: var(--accent);
+            background: #1c1c1c;
+        }
+
+        .skill-node.completed::after {
+            content: "✓ COMPLETED";
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            background: var(--accent);
+            color: var(--bg-color);
+            font-size: 0.65rem;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 3px;
+            letter-spacing: 1px;
+        }
+
+        .skill-category {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-bottom: 0.3rem;
+        }
+
+        .skill-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .skill-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .skill-link {
+            color: var(--text-main);
+            text-decoration: underline;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+            word-break: break-all;
+        }
+
+        .skill-node-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.75rem;
+            width: 100%;
+        }
+
+        /* --- MODAL DIALOG --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-color);
+            padding: 2rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .modal-title {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.4rem;
+            color: var(--text-muted);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.7rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>Skill Tree <span>Learning Matrix v1.0</span></h1>
+        </div>
+        <button class="btn" onclick="openModal()">+ Unlock New Skill</button>
+    </header>
+
+    <div class="global-progress-container">
+        <div class="progress-stats">
+            <span id="level-display">Level: 0</span>
+            <span id="completion-ratio">0/0 Skills Mastered</span>
+        </div>
+        <div class="progress-bar-outer">
+            <div class="progress-bar-inner" id="global-progress-bar"></div>
+        </div>
+    </div>
+
+    <main class="dashboard-grid">
+        <div class="tree-container">
+            <div class="tree-tier" id="tier-1">
+                </div>
+            
+            <div class="tree-tier" id="tier-2">
+                </div>
+
+            <div class="tree-tier" id="tier-3">
+                </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2 class="modal-title">Initialize Skill Node</h2>
+            <form id="skillForm" onsubmit="saveSkill(event)">
+                <div class="form-group">
+                    <label for="taskName">Skill / Task Name</label>
+                    <input type="text" id="taskName" required placeholder="e.g., Master CSS Grid">
+                </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <input type="text" id="category" required placeholder="e.g., Frontend Development">
+                </div>
+                <div class="form-group">
+                    <label for="resource">Resource / Website Link</label>
+                    <input type="url" id="resource" required placeholder="https://example.com">
+                </div>
+                <div class="form-group">
+                    <label for="targetDate">Complete By Date</label>
+                    <input type="date" id="targetDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="tierSelect">Tree Tier Placement</label>
+                    <select id="tierSelect">
+                        <option value="1">Tier I: Basics</option>
+                        <option value="2">Tier II: Intermediate</option>
+                        <option value="3">Tier III: Mastery</option>
+                    </select>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Abort</button>
+                    <button type="submit" class="btn">Deploy Node</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Default seed data if local storage is clean
+        const defaultSkills = [
+            { id: 1, name: "Learn HTML Basics", category: "Core Web", resource: "https://developer.mozilla.org", date: "2026-06-15", tier: 1, completed: true },
+            { id: 2, name: "JavaScript Fundamentals", category: "Programming", resource: "https://javascript.info", date: "2026-07-01", tier: 2, completed: false },
+            { id: 3, name: "Build a Full-Stack Project", category: "Software Architecture", resource: "https://github.com", date: "2026-08-15", tier: 3, completed: false }
+        ];
+
+        let skills = JSON.parse(localStorage.getItem('skillTreeData')) || defaultSkills;
+
+        function updateDashboard() {
+            // Clear current layout
+            document.getElementById('tier-1').innerHTML = '';
+            document.getElementById('tier-2').innerHTML = '';
+            document.getElementById('tier-3').innerHTML = '';
+
+            let completedCount = 0;
+
+            skills.forEach(skill => {
+                if (skill.completed) completedCount++;
+
+                const node = document.createElement('div');
+                node.className = `skill-node ${skill.completed ? 'completed' : ''}`;
+                node.innerHTML = `
+                    <div class="skill-category">${skill.category}</div>
+                    <div class="skill-name">${skill.name}</div>
+                    <div class="skill-meta">
+                        <span>📅 Target:</span> ${skill.date}
+                    </div>
+                    <a href="${skill.resource}" target="_blank" class="skill-link">🔗 Open Resource Link</a>
+                    <div class="skill-node-actions">
+                        <button class="btn btn-sm ${skill.completed ? 'btn-secondary' : ''}" onclick="toggleSkill(${skill.id})">
+                            ${skill.completed ? 'Undo Completion' : 'Mark Completed'}
+                        </button>
+                        <button class="btn btn-secondary btn-sm" style="max-width:40px;" onclick="deleteSkill(${skill.id})">✕</button>
+                    </div>
+                `;
+
+                document.getElementById(`tier-${skill.tier}`).appendChild(node);
+            });
+
+            // Calculate Metrics
+            const totalSkills = skills.length;
+            const completionPercentage = totalSkills > 0 ? Math.round((completedCount / totalSkills) * 100) : 0;
+            
+            // Calculate RPG Level based on skills completed
+            const currentLevel = Math.floor(completedCount / 2) + 1; 
+
+            // Update UI Bars & Text
+            document.getElementById('global-progress-bar').style.width = `${completionPercentage}%`;
+            document.getElementById('level-display').innerText = `LEVEL: ${currentLevel} System Agent`;
+            document.getElementById('completion-ratio').innerText = `${completedCount} / ${totalSkills} Skills Mastered (${completionPercentage}%)`;
+
+            // Cache changes
+            localStorage.setItem('skillTreeData', JSON.stringify(skills));
+        }
+
+        // Action Handlers
+        function toggleSkill(id) {
+            skills = skills.map(skill => {
+                if (skill.id === id) skill.completed = !skill.completed;
+                return skill;
+            });
+            updateDashboard();
+        }
+
+        function deleteSkill(id) {
+            skills = skills.filter(skill => skill.id !== id);
+            updateDashboard();
+        }
+
+        function saveSkill(e) {
+            e.preventDefault();
+            
+            const newSkill = {
+                id: Date.now(),
+                name: document.getElementById('taskName').value,
+                category: document.getElementById('category').value,
+                resource: document.getElementById('resource').value,
+                date: document.getElementById('targetDate').value,
+                tier: parseInt(document.getElementById('tierSelect').value),
+                completed: false
+            };
+
+            skills.push(newSkill);
+            updateDashboard();
+            closeModal();
+            document.getElementById('skillForm').reset();
+        }
+
+        // Modal UX Actions
+        function openModal() {
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // Run application on start
+        updateDashboard();
+    </script>
+</body>
+</html>
